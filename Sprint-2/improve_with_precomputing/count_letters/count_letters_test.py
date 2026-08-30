@@ -33,5 +33,32 @@ class CommonPrefixTest(unittest.TestCase):
         self.assertEqual(count_letters(s), 5)
 
 
+    def test_empty_string(self):
+        self.assertEqual(count_letters(""), 0)
+
+    def test_repeated_occurrences_are_counted_once(self):
+        self.assertEqual(count_letters("AAAAA"), 1)
+        self.assertEqual(count_letters("ABABAB"), 2)
+
+    def test_agrees_with_the_original_over_random_input(self):
+        """
+        Cross-check against the original O(n**2) implementation. Strings are
+        kept short so the quadratic version stays cheap to run.
+        """
+        def original(s):
+            only_upper = set()
+            for letter in s:
+                if letter == letter.upper():
+                    if letter.lower() not in s:
+                        only_upper.add(letter)
+            return len(only_upper)
+
+        random.seed(20240607)
+        alphabet = "aAbBcC!1 "
+        for _ in range(3000):
+            s = "".join(random.choices(alphabet, k=random.randint(0, 40)))
+            self.assertEqual(count_letters(s), original(s), repr(s))
+
+
 if __name__ == "__main__":
     unittest.main()
